@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер ОГЭ 2026</title>
+
+   <link href="https://fonts.googleapis.com" rel="stylesheet">
+
+    <style>
+        * {
+    box-sizing: border-box; /* Паддинги больше не расширяют блоки */
+}
+
+       
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+       
+        body {
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            transition: all 0.5s ease;
+        }
+        .top-left-btn {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    padding: 10px 20px;
+    background-color: #48bb78;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    z-index: 1000;
+    width: auto; /* Чтобы не растягивалась */
+}
+
+
+.hidden { display: none; }
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: none; /* Скрыто по умолчанию */
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.quiz-modal-content {
+    background: white;
+    padding: 40px; /* Больше внутренних отступов */
+    border-radius: 25px;
+    width: 95%;
+    max-width: 500px; /* Сделали окно шире */
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    text-align: center;
+    position: relative;
+}
+
+.quiz-modal-content h3 {
+    margin-top: 0; /* Поднимаем заголовок максимально вверх */
+    margin-bottom: 10px;
+    font-size: 24px;
+    color: #2d3748;
+}
+
+.quiz-modal-content p {
+    margin-bottom: 25px; /* Отступ под описанием */
+    color: #718096;
+}
+
+/* Поле самого вопроса — во всю ширину */
+#custom-q {
+    width: 100%;
+    font-size: 16px;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 2px solid #edf2f7;
+    border-radius: 12px;
+}
+
+.option-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 12px;
+    width: 100%;
+}
+
+/* Инпуты вариантов теперь длинные */
+.option-row input {
+    flex-grow: 1; /* Растягивает поле на всё доступное место */
+    padding: 10px 15px;
+    border: 2px solid #edf2f7;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+/* Стилизация радио-кнопок, чтобы были крупнее */
+.option-row input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #48bb78; /* Цвет точки под основной стиль */
+}
+
+/* Кнопки внизу */
+.btn-send {
+    background: #48bb78;
+    color: white;
+    border: none;
+    padding: 15px;
+    width: 100%;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 16px;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+.btn-close {
+    background: #f7fafc;
+    color: #4a5568;
+    border: none;
+    padding: 12px;
+    width: 100%;
+    border-radius: 12px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+#quiz-builder {
+    position: fixed;
+    top: 70px;
+    left: 20px;
+    background: white;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+       
+        #message {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            z-index: 100;
+        }
+
+      
+        button {
+            display: block;
+            width: 100%;
+            margin-bottom: 12px;
+            padding: 16px 20px;
+            border: 2px solid #edf2f7;
+            border-radius: 16px;
+            background: #4299e1;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(66, 153, 225, 0.2);
+        }
+
+       
+        #openProfile {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: auto;
+            padding: 10px 20px;
+            z-index: 1000;
+        }
+
+        #profileBox {
+    position: fixed; /* ВАЖНО: теперь он не толкает другие блоки */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2000;
+    display: none; /* Скрыто по умолчанию */
+    background: white;
+    width: 350px;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        #resource-links {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: rgba(255, 255, 255, 0.9); /* Белый фон, чтобы текст не сливался */
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    
+    /* САМОЕ ВАЖНОЕ: */
+    z-index: 1000; 
+    pointer-events: auto; /* Разрешаем клики */
+}
+
+#resource-links a {
+    display: block;
+    color: #4299e1;
+    text-decoration: underline;
+    margin-top: 5px;
+    cursor: pointer;
+}
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7);
+    z-index: 3000;
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+    </style>
+</head>
+<body>
+    
+
+<button id="create-quiz-btn" class="top-left-btn" onclick="openConstructor()">📝 Составить свой вопрос</button>
+
+
+<div id="quiz-overlay" class="modal-overlay">
+    <div class="quiz-modal-content">
+        <h3>Конструктор теста</h3>
+        <p id="q-counter">Вопросов в тесте: 0</p>
+        
+        <input type="text" id="custom-q" placeholder="Текст вопроса...">
+        
+        <div class="option-row"><input type="radio" name="correct-check" value="0" checked><input type="text" id="opt0" placeholder="Вариант 1"></div>
+        <div class="option-row"><input type="radio" name="correct-check" value="1"><input type="text" id="opt1" placeholder="Вариант 2"></div>
+        <div class="option-row"><input type="radio" name="correct-check" value="2"><input type="text" id="opt2" placeholder="Вариант 3"></div>
+        <div class="option-row"><input type="radio" name="correct-check" value="3"><input type="text" id="opt3" placeholder="Вариант 4"></div>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button class="btn-send" style="background: #4299e1;" onclick="addQuestionToTemp()">➕ Добавить вопрос</button>
+            <button class="btn-send" onclick="generateShareLink()">🔗 Готово (ссылка)</button>
+        </div>
+        <button class="btn-close" onclick="closeConstructor()">Закрыть</button>
+    </div>
+</div>
+
+</div>
+
+
+    <div id="message">
+        <h1>Тренажер ОГЭ</h1>
+        <p>Нажми на кнопку, чтобы начать подготовку</p>
+        <button onclick="showAuthForm();">Начать тест</button>
+    </div>
+
+    <button id="openProfile">👤 Профиль</button>
+
+    <div id="profileBox">
+        <h2>Личный кабинет</h2>
+        <div style="margin-bottom: 20px; text-align: left; background: #f7fafc; padding: 15px; border-radius: 12px;">
+            <p><strong>Статус:</strong> Ученик</p>
+            <p><strong>Решено задач:</strong> <span id="solvedCount">0</span></p>
+        </div>
+        
+        <button onclick="window.open('https://t.me/Maxim2143254', '_blank')" style="background: #48bb78; border: none;">Поддержка</button>
+        
+        <hr style="border: 1px solid #edf2f7; margin: 20px 0;">
+        
+        <h3>Оставить отзыв</h3>
+        <textarea id="reviewText" placeholder="Напишите ваше мнение..." style="width: 100%; height: 80px; border-radius: 12px; border: 2px solid #edf2f7; padding: 10px; font-family: inherit; resize: none; margin-bottom: 10px; box-sizing: border-box;"></textarea>
+        <button id="sendReview" style="background: #4299e1; color: white; border: none; padding: 12px;">Отправить отзыв</button>
+
+        <div id="reviewsList" style="margin-top: 20px; text-align: left; max-height: 150px; overflow-y: auto; font-size: 14px;"></div>
+        
+        <button id="closeProfileBtn" style="background: #edf2f7; color: #4a5568; border: none; margin-top: 10px;">Закрыть</button>
+    </div>
+
+    <div id="overlay"></div>
+
+    <div id="resource-links">
+    <strong>📚 Материалы:</strong>
+    <div id="links-container">
+        <a href="https://fpu.edu.ru/" target="_blank">сборник учебников</a>
+        <a href="https://fipi.ru/ege/otkrytyy-bank-zadaniy-ege" target="_blank">открытый бланк заданий фипи</a>
+        <a href="https://oge.sdamgia.ru/">тренажеры</a>
+    </div>
+    </div>
+
+    <script>
+    
+        document.addEventListener('DOMContentLoaded', () => {
+            const profileBox = document.getElementById('profileBox');
+            const overlay = document.getElementById('overlay');
+            const openBtn = document.getElementById('openProfile');
+            const closeBtn = document.getElementById('closeProfileBtn');
+
+            const toggleProfile = (show) => {
+                profileBox.style.display = show ? 'block' : 'none';
+                overlay.style.display = show ? 'block' : 'none';
+            };
+
+            if (openBtn) openBtn.onclick = () => toggleProfile(true);
+            if (closeBtn) closeBtn.onclick = () => toggleProfile(false);
+            if (overlay) overlay.onclick = () => toggleProfile(false);
+
+     
+            const reviewBtn = document.getElementById('sendReview');
+            const reviewInput = document.getElementById('reviewText');
+            const reviewsList = document.getElementById('reviewsList');
+
+            const displayReviews = () => {
+                if (!reviewsList) return;
+                const saved = JSON.parse(localStorage.getItem('userReviews') || '[]');
+                reviewsList.innerHTML = saved.map(rev => 
+                    `<div style="background:#f7fafc; padding:10px; border-radius:10px; margin-bottom:8px; border-left:4px solid #4299e1; word-wrap: break-word;">${rev}</div>`
+                ).join('');
+            };
+
+            if (reviewBtn) {
+                reviewBtn.onclick = () => {
+                    const text = reviewInput.value.trim();
+                    if (text) {
+                        const saved = JSON.parse(localStorage.getItem('userReviews') || '[]');
+                        saved.unshift(text);
+                        localStorage.setItem('userReviews', JSON.stringify(saved));
+                        reviewInput.value = '';
+                        displayReviews();
+                    }
+                };
+            }
+            displayReviews();
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
